@@ -1,0 +1,1 @@
+[{"n": "case1", "in": "a\na", "out": "1"}, {"n": "case2", "in": "a\nb", "out": "0"}, {"n": "case3", "in": "abc\ncba", "out": "1"}, {"n": "case4", "in": "aaaabbcccdddeeeffgg\naaaabbccccddeeeffgg", "out": "0"}, {"n": "case5", "in": "abcasdbasfskdgnqlwkaksjnsdjcksjdasd\nasklkkddagasswjqsdbcanbdsfcjsjadnsk", "out": "1"}]

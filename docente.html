@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel docente · Entrenamiento ONI</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#f2f5fa;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  td.n{text-align:center}
+  .st{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:600}
+  .st.resuelto{background:var(--okbg);color:var(--ok)} .st.intentado{background:var(--amber2);color:var(--warn)} .st.nuevo{background:#eef2f8;color:#7a879a}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:14px 0}
+  .kpi b{display:block;font-size:24px;color:var(--navy)} .kpi span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .feed{max-height:420px;overflow:auto;font-size:13px}
+  .feed div{padding:6px 0;border-bottom:1px solid var(--line)}
+  .grupo td{background:#fafbfd;font-weight:700;color:var(--navy)}
+  .conf input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="marca"><div class="logo">py</div><span>Panel docente</span></div>
+  <div class="der"><a href="index.html" style="color:#c9d6ea">Ir al sitio del estudiante</a></div></header>
+<main>
+  <div class="card conf" id="conf">
+    <h2 style="margin-top:0">Seguimiento del avance</h2>
+    <p class="aviso">Lee los datos desde tu Hoja de Google (Apps Script). También puedes abrir un archivo de avance exportado por el estudiante.</p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="url" placeholder="URL de la aplicación web de Apps Script" style="flex:2;min-width:260px">
+      <input id="clave" type="password" placeholder="Clave docente" style="flex:1;min-width:140px">
+      <button class="btn pri" id="cargar">Cargar</button>
+      <label class="btn">📂 Abrir archivo de avance<input type="file" id="archivo" accept=".json" hidden></label>
+    </p>
+    <p id="msg" class="aviso"></p>
+  </div>
+  <div id="panel"></div>
+</main>
+<script src="config.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let CURSO = [], PROBS = [], ORDEN = [], META = {}, DATOS = null;
+
+async function base() {
+  [CURSO, PROBS] = await Promise.all([fetch("data/curso.json").then((r) => r.json()), fetch("data/problemas.json").then((r) => r.json())]);
+  for (const u of CURSO) for (const l of u.lecciones) for (const e of l.ejercicios) { META[e.id] = { titulo: e.titulo, grupo: `Unidad ${u.num} · ${u.titulo}`, tipo: "ej" }; ORDEN.push(e.id); }
+  for (const p of PROBS) { META[p.id] = { titulo: p.titulo, grupo: "ONI " + p.grupo, tipo: "prob" }; ORDEN.push(p.id); }
+}
+const fmt = (d) => d ? new Date(d).toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" }) : "";
+
+function pintar() {
+  const filas = DATOS.progreso;
+  const alumnos = [...new Set(filas.map((r) => r.alumno))];
+  if (!alumnos.length) { $("#panel").innerHTML = `<div class="card">Todavía no hay datos. Cuando el estudiante entre al sitio y evalúe código, aparecerá aquí.</div>`; return; }
+  let sel = localStorage.getItem("doc_alumno");
+  if (!alumnos.includes(sel)) sel = alumnos[0];
+  const mias = filas.filter((r) => r.alumno === sel);
+  const por = Object.fromEntries(mias.map((r) => [r.id, r]));
+  const nEj = ORDEN.filter((id) => META[id].tipo === "ej"), nPr = ORDEN.filter((id) => META[id].tipo === "prob");
+  const res = (ids) => ids.filter((id) => por[id] && por[id].estado === "resuelto").length;
+  const suma = (k) => mias.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const ult = mias.reduce((a, r) => (r.ultima_actividad > a ? r.ultima_actividad : a), "");
+  let grupo = "", tabla = "";
+  for (const id of ORDEN) {
+    const m = META[id], r = por[id] || { estado: "nuevo" };
+    if (m.grupo !== grupo) { grupo = m.grupo; tabla += `<tr class="grupo"><td colspan="8">${esc(grupo)}</td></tr>`; }
+    tabla += `<tr><td>${esc(m.titulo)}</td><td><span class="st ${r.estado}">${r.estado}</span></td><td class="n">${r.intentos || ""}</td>
+      <td class="n">${r.total ? `${r.mejor}/${r.total}` : ""}</td><td class="n">${r.pistas || ""}</td><td class="n">${r.vio_solucion ? "👀" : ""}</td>
+      <td>${fmt(r.ultima_actividad)}</td><td>${r.ultimo_codigo ? `<button class="btn" data-code="${esc(id)}">Ver código</button>` : ""}</td></tr>`;
+  }
+  const feed = (DATOS.eventos || []).filter((e) => e.alumno === sel).slice(0, 120).map((e) =>
+    `<div><b>${fmt(e.fecha)}</b> · ${esc(e.tipo)} · ${esc(e.titulo)} ${e.casos ? `· ${e.aprobados}/${e.casos}` : ""} <span class="aviso">${esc(e.detalle || "")}</span></div>`).join("");
+  $("#panel").innerHTML = `
+    <div class="seccion"><h2>Estudiante</h2><select id="alumnos" class="btn">${alumnos.map((a) => `<option ${a === sel ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
+    <div class="kpis">
+      <div class="card kpi"><b>${res(nEj)}/${nEj.length}</b><span>Ejercicios de unidades</span></div>
+      <div class="card kpi"><b>${res(nPr)}/${nPr.length}</b><span>Problemas ONI</span></div>
+      <div class="card kpi"><b>${suma("intentos")}</b><span>Evaluaciones</span></div>
+      <div class="card kpi"><b>${suma("pistas")}</b><span>Pistas usadas</span></div>
+      <div class="card kpi"><b>${mias.filter((r) => r.vio_solucion).length}</b><span>Soluciones vistas</span></div>
+      <div class="card kpi"><b style="font-size:16px">${fmt(ult) || "—"}</b><span>Última actividad</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start">
+      <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Ejercicio</th><th>Estado</th><th>Intentos</th><th>Mejor</th><th>Pistas</th><th>Solución</th><th>Última vez</th><th></th></tr></thead><tbody>${tabla}</tbody></table></div>
+      <div class="card"><h3 style="margin-top:0">Actividad reciente</h3><div class="feed">${feed || '<p class="aviso">Sin eventos en el registro.</p>'}</div></div>
+    </div>`;
+  $("#alumnos").onchange = (e) => { localStorage.setItem("doc_alumno", e.target.value); pintar(); };
+  document.querySelectorAll("[data-code]").forEach((b) => (b.onclick = () => {
+    const r = por[b.dataset.code];
+    const m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = `<div class="card" style="max-width:820px"><h3 style="margin-top:0">${esc(META[b.dataset.code].titulo)} · ${esc(r.alumno)}</h3><pre style="max-height:60vh">${esc(r.ultimo_codigo)}</pre><button class="btn pri">Cerrar</button></div>`;
+    document.body.appendChild(m); m.querySelector("button").onclick = () => m.remove(); m.onclick = (e) => e.target === m && m.remove();
+  }));
+}
+
+async function cargar() {
+  const url = $("#url").value.trim(), clave = $("#clave").value;
+  localStorage.setItem("doc_url", url); sessionStorage.setItem("doc_clave", clave);
+  $("#msg").textContent = "Cargando…";
+  try {
+    const j = await fetch(`${url}?accion=panel&clave=${encodeURIComponent(clave)}`).then((r) => r.json());
+    if (!j.ok) throw new Error(j.error || "Respuesta inválida");
+    DATOS = j; $("#msg").textContent = `Actualizado ${new Date().toLocaleTimeString("es-EC")}. Se recarga cada 2 minutos.`;
+    pintar();
+  } catch (e) { $("#msg").textContent = "No se pudo cargar: " + e.message + ". Revisa la URL, la clave y que la app web esté desplegada con acceso “Cualquier persona”."; }
+}
+
+$("#archivo").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const j = JSON.parse(await f.text());
+  const progreso = Object.entries(j.items || {}).map(([id, s]) => ({ alumno: j.alumno, id, estado: s.estado, intentos: s.intentos, mejor: s.mejor, total: s.total, pistas: s.pistas, vio_solucion: s.solucion ? "sí" : "", ultima_actividad: s.ultimo || s.abierto, ultimo_codigo: s.codigo }));
+  DATOS = { progreso, eventos: [] };
+  $("#msg").textContent = `Archivo de ${j.alumno} (exportado ${fmt(j.exportado)}).`;
+  pintar();
+};
+
+(async () => {
+  await base();
+  $("#url").value = localStorage.getItem("doc_url") || CONFIG.APPS_SCRIPT_URL || "";
+  $("#clave").value = sessionStorage.getItem("doc_clave") || "";
+  $("#cargar").onclick = cargar;
+  if ($("#url").value && $("#clave").value) cargar();
+  setInterval(() => { if (DATOS && $("#clave").value) cargar(); }, 120000);
+})();
+</script>
+</body>
+</html>

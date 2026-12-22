@@ -1,0 +1,1 @@
+[{"n": "group1.case1", "in": "3", "out": "1 2\n"}, {"n": "group1.case2", "in": "25", "out": "12 13\n"}, {"n": "group1.case3", "in": "555\n", "out": "277 278"}, {"n": "group1.case4", "in": "999", "out": "499 500"}]
