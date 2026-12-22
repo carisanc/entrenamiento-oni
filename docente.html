@@ -91,7 +91,7 @@ function pintar() {
     const r = por[b.dataset.code];
     const m = document.createElement("div"); m.className = "modal";
     m.innerHTML = `<div class="card" style="max-width:820px"><h3 style="margin-top:0">${esc(META[b.dataset.code].titulo)} · ${esc(r.alumno)}</h3><pre style="max-height:60vh">${esc(r.ultimo_codigo)}</pre><button class="btn pri">Cerrar</button></div>`;
-    document.body.appendChild(m); m.querySelector("button").onclick = () => m.remove(); m.onclick = (e) => e.target === m && m.remove();
+    document.body.appendChild(m); m.querySelector("button").onclick = () => m.remove(); m.onclick = (e) => { if (e.target === m) m.remove(); };
   }));
 }
 
