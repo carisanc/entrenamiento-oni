@@ -89,7 +89,11 @@ const Progreso = (() => {
     async restaurar() {
       if (!URL_AS || !alumno) return false;
       try {
-        const r = await fetch(URL_AS + "?accion=avance&alumno=" + encodeURIComponent(alumno));
+        // Si la hoja tarda más de 8 s, se entra igual con el avance local.
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const r = await fetch(URL_AS + "?accion=avance&alumno=" + encodeURIComponent(alumno), { signal: ctrl.signal });
+        clearTimeout(t);
         const j = await r.json();
         if (!j.items) return false;
         for (const [id, s] of Object.entries(j.items)) {
