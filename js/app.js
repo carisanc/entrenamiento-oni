@@ -41,10 +41,14 @@ const App = (() => {
           estado("Ejecutando…", "pend");
           w.postMessage({ tipo: "correr", run: actual.id, code, casos: entradas });
         };
+        if (!w) crear();
         listo ? go() : esperando.push(go);
       });
     }
-    return { crear, correr, onEstado: (f) => subs.add(f), get ocupado() { return !!actual; } };
+    // Python se carga solo cuando se necesita (no en la pantalla de ingreso),
+    // para que la descarga no haga lenta la página en computadoras modestas.
+    function precargar() { if (!w) setTimeout(() => { if (!w) crear(); }, 300); }
+    return { crear, correr, precargar, get listo() { return listo; }, onEstado: (f) => subs.add(f), get ocupado() { return !!actual; } };
   })();
 
   // =============================================================== datos
@@ -97,12 +101,15 @@ const App = (() => {
     const go = async () => {
       const n = $("#nom").value.trim();
       if (n.length < 3) return $("#nom").focus();
+      $("#entrar").disabled = true;
+      $("#entrar").textContent = "Entrando…";
       Progreso.entrar(n);
       await Progreso.restaurar();
       location.hash = "#/inicio"; ruta();
     };
     $("#entrar").onclick = go;
-    $("#nom").onkeydown = (e) => e.key === "Enter" && go();
+    // Ojo: un manejador on* que devuelve false cancela la tecla; por eso usamos un if.
+    $("#nom").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
     $("#nom").focus();
   }
 
@@ -149,6 +156,7 @@ const App = (() => {
   function vUnidad(id) {
     const u = CURSO.find((x) => x.id === id);
     if (!u) return vInicio();
+    Runner.precargar();
     $("#app").innerHTML = `<div class="migas"><a href="#/unidades">Unidades</a> / Unidad ${u.num}</div>
       <h1 style="margin:0 0 4px">${esc(u.titulo)}</h1><p style="color:var(--muted);margin:0 0 20px">${esc(u.resumen)}</p>
       ${u.lecciones.map((l, i) => `<div class="card leccion"><h2>${esc(l.titulo)}</h2><div class="teoria">${l.teoria}</div>
@@ -190,6 +198,7 @@ const App = (() => {
   function vItem(id) {
     const it = ITEMS[id];
     if (!it) return vInicio();
+    Runner.precargar();
     Progreso.abrir(id, it.titulo);
     const st = Progreso.item(id);
     const esProb = it.tipo === "prob";
@@ -293,7 +302,7 @@ const App = (() => {
     pintarCon("in");
 
     Runner.onEstado((msg, cls) => { const e = $("#estado-py"); if (e) { e.textContent = msg; e.style.color = cls === "bad" ? "var(--bad)" : cls === "ok" ? "var(--ok)" : "var(--warn)"; } });
-    $("#estado-py").textContent = "Python listo";
+    $("#estado-py").textContent = Runner.listo ? "Python listo" : "Cargando Python…";
 
     async function ejecutar() {
       if (Runner.ocupado) return;
@@ -376,6 +385,7 @@ const App = (() => {
   }
 
   function vLab() {
+    Runner.precargar();
     $("#app").innerHTML = `<h1 style="margin:0 0 4px">Laboratorio</h1><p style="color:var(--muted);margin:0 0 14px">Espacio libre para experimentar con Python y NumPy. No se evalúa.</p>
       <div class="panel editor-wrap" style="height:70vh"><div class="toolbar"><button class="btn pri" id="b-run">▶ Ejecutar</button><span class="estado-py" id="estado-py">Python listo</span></div>
       <textarea id="code"></textarea><div class="consola"><div class="tabs"><button class="act" style="cursor:default">Entrada</button></div><div class="cuerpo" style="display:grid;grid-template-columns:1fr 1fr"><textarea id="stdin" placeholder="Entrada (stdin)"></textarea><pre class="salida-pre" id="out"></pre></div></div></div>`;
@@ -398,7 +408,7 @@ const App = (() => {
       <p class="aviso">${Progreso.sincroniza ? "Tu avance se envía automáticamente a la hoja de tu profesora." : "No hay hoja configurada: tu avance está solo en este navegador. Expórtalo para enviarlo a tu profesora."}</p>
       <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="m-exp">⬇ Exportar mi avance</button><button class="btn" id="m-sync">⟳ Sincronizar ahora</button><button class="btn" id="m-out">Cambiar de estudiante</button><button class="btn pri" id="m-cer" style="margin-left:auto">Cerrar</button></p></div>`;
     document.body.appendChild(m);
-    m.onclick = (e) => e.target === m && m.remove();
+    m.onclick = (e) => { if (e.target === m) m.remove(); };
     $("#m-cer", m).onclick = () => m.remove();
     $("#m-exp", m).onclick = () => Progreso.exportar();
     $("#m-sync", m).onclick = async () => { await Progreso.vaciar(); await Progreso.restaurar(); toast("Avance sincronizado"); m.remove(); ruta(); };
@@ -426,7 +436,6 @@ const App = (() => {
     document.title = CONFIG.TITULO || document.title;
     try { await cargarDatos(); }
     catch (e) { $("#app").innerHTML = `<div class="card"><b>No se pudieron cargar los datos.</b><p>Si abriste el archivo directamente (file://), usa GitHub Pages o un servidor local: <code>python -m http.server</code>.</p></div>`; return; }
-    Runner.crear();
     window.addEventListener("hashchange", ruta);
     ruta();
     Progreso.vaciar();
