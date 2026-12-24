@@ -162,7 +162,8 @@ const App = (() => {
       ${u.lecciones.map((l, i) => `<div class="card leccion"><h2>${esc(l.titulo)}</h2><div class="teoria">${l.teoria}</div>
         <div class="demo"><div class="bar"><b>Ejemplo</b><span style="color:var(--muted)">edítalo y ejecútalo</span><button class="btn pri" style="margin-left:auto" data-demo="${i}">▶ Ejecutar</button></div>
         <textarea id="demo${i}">${esc(l.ejemplo)}</textarea><pre class="salida" id="demo-out${i}"></pre></div>
-        <h3 style="margin:18px 0 8px;font-size:15px">Ejercicios</h3><div class="lista">${l.ejercicios.map(filaEj).join("")}</div></div>`).join("")}`;
+        <h3 style="margin:18px 0 8px;font-size:15px">Ejercicios</h3><div class="lista">${l.ejercicios.map(filaEj).join("")}</div>
+        ${l.practica && l.practica.length ? `<h3 style="margin:18px 0 6px;font-size:15px">Practica más en omegaUp</h3><p class="aviso" style="margin:0 0 8px">Problemas de la colección <i>Introducción a la programación</i> sobre este tema. Se abren en omegaUp (necesitas una cuenta para enviar).</p><div class="chips-omega">${l.practica.map((p) => `<a class="chip" href="${p.url}" target="_blank" rel="noopener">${esc(p.t)} ↗</a>`).join("")}</div>` : ""}</div>`).join("")}`;
     math($("#app"));
     u.lecciones.forEach((l, i) => {
       const cm = CodeMirror.fromTextArea($("#demo" + i), cmOpts({ viewportMargin: Infinity }));
@@ -360,7 +361,7 @@ const App = (() => {
       pintarCon("res"); pintar(false);
       $("#b-eval").disabled = true;
       const fin = await Runner.correr(code, cs.map((c) => c.in), (m) => {
-        const ok = !m.error && Diagnostico.iguales(m.salida || "", cs[m.i].out);
+        const ok = !m.error && Diagnostico.iguales(m.salida || "", cs[m.i].out, it.tol);
         res[m.i] = { ok, salida: m.salida, error: m.error, errtipo: m.errtipo, linea: m.linea, seg: m.seg || 0 };
         pintar(false);
       }, (i) => { actual = i; pintar(false); });
