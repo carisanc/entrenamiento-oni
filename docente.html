@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel docente · Entrenamiento ONI</title>
+<title>Panel docente · Entrenamiento OIEC</title>
 <link rel="stylesheet" href="css/style.css">
 <style>
   table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
@@ -46,7 +46,7 @@ let CURSO = [], PROBS = [], ORDEN = [], META = {}, DATOS = null;
 async function base() {
   [CURSO, PROBS] = await Promise.all([fetch("data/curso.json").then((r) => r.json()), fetch("data/problemas.json").then((r) => r.json())]);
   for (const u of CURSO) for (const l of u.lecciones) for (const e of l.ejercicios) { META[e.id] = { titulo: e.titulo, grupo: `Unidad ${u.num} · ${u.titulo}`, tipo: "ej" }; ORDEN.push(e.id); }
-  for (const p of PROBS) { META[p.id] = { titulo: p.titulo, grupo: "ONI " + p.grupo, tipo: "prob" }; ORDEN.push(p.id); }
+  for (const p of PROBS) { META[p.id] = { titulo: p.titulo, grupo: "OIEC " + p.grupo, tipo: "prob" }; ORDEN.push(p.id); }
 }
 const fmt = (d) => d ? new Date(d).toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" }) : "";
 
@@ -76,7 +76,7 @@ function pintar() {
     <div class="seccion"><h2>Estudiante</h2><select id="alumnos" class="btn">${alumnos.map((a) => `<option ${a === sel ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></div>
     <div class="kpis">
       <div class="card kpi"><b>${res(nEj)}/${nEj.length}</b><span>Ejercicios de unidades</span></div>
-      <div class="card kpi"><b>${res(nPr)}/${nPr.length}</b><span>Problemas ONI</span></div>
+      <div class="card kpi"><b>${res(nPr)}/${nPr.length}</b><span>Problemas OIEC</span></div>
       <div class="card kpi"><b>${suma("intentos")}</b><span>Evaluaciones</span></div>
       <div class="card kpi"><b>${suma("pistas")}</b><span>Pistas usadas</span></div>
       <div class="card kpi"><b>${mias.filter((r) => r.vio_solucion).length}</b><span>Soluciones vistas</span></div>
