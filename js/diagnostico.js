@@ -35,10 +35,18 @@ const Diagnostico = (() => {
   function mdLite(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
 
   // Compara por tokens (como el juez): espacios y saltos de línea extra no importan.
-  function iguales(a, b) {
+  // tol: si el ejercicio acepta respuestas reales aproximadas, compara números con ese margen.
+  function iguales(a, b, tol) {
     const x = a.trim().split(/\s+/), y = b.trim().split(/\s+/);
     if (x.length !== y.length) return false;
-    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+    for (let i = 0; i < x.length; i++) {
+      if (x[i] === y[i]) continue;
+      if (tol) {
+        const p = Number(x[i]), q = Number(y[i]);
+        if (x[i] !== "" && Number.isFinite(p) && Number.isFinite(q) && Math.abs(p - q) <= tol * Math.max(1, Math.abs(q))) continue;
+      }
+      return false;
+    }
     return true;
   }
 
