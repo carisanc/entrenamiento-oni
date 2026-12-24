@@ -8,7 +8,7 @@ window.CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzLPpuh-EZb6AMwgWfZR6Xsn_j7rONPfkdOPMO4NGYS4o9p83S55qUkfWypChdoxsk/exec",
 
   // Nombre que aparece en la cabecera.
-  TITULO: "Entrenamiento ONI · Python",
+  TITULO: "Entrenamiento OIEC · Python",
 
   // Segundos máximos por caso de prueba antes de considerar "tiempo excedido".
   LIMITE_SEGUNDOS: 10,
