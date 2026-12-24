@@ -171,3 +171,7 @@ main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
   .top nav{display:none}
   .hero .stats{margin-left:0}
 }
+
+.chips-omega{display:flex;flex-wrap:wrap;gap:6px}
+.chips-omega a{text-decoration:none;font-size:12.5px;padding:4px 10px}
+.chips-omega a:hover{background:var(--amber2);color:var(--warn)}
