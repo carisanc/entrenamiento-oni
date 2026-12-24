@@ -130,7 +130,7 @@ const App = (() => {
         <p>Primer tema de la ronda final: <b style="color:#fff">NumPy</b>. Repasa las unidades, practica con los problemas reales de la OIEC y usa el modo guiado cuando te trabes.</p>
         ${sigue ? `<p style="margin-top:14px"><button class="btn amb" onclick="location.hash='#/item/${sigue}'">Continuar: ${esc(ITEMS[sigue].titulo)} →</button></p>` : ""}</div>
         <div class="stats"><div class="stat"><b>${ae.r}/${ae.t}</b><span>Ejercicios</span></div><div class="stat"><b>${ap.r}/${ap.t}</b><span>Problemas OIEC</span></div></div></div>
-      <div class="seccion"><h2>Unidades</h2><small>basadas en Fundamentos de Programación (ESPOL)</small></div>
+      <div class="seccion"><h2>Unidades</h2></div>
       <div class="grid g3">${CURSO.map(tarjetaUnidad).join("")}</div>
       <div class="seccion"><h2>OIEC 2026 · Fase 1</h2><small>los 5 problemas con soluciones en Python</small></div>
       <div class="lista">${f26.map(filaProb).join("")}</div>
