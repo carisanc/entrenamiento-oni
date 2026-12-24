@@ -80,7 +80,7 @@ const App = (() => {
   function pintarCabecera() {
     $("#top").hidden = !Progreso.alumno;
     $("#alumno").textContent = Progreso.alumno;
-    $("#titulo").textContent = CONFIG.TITULO || "Entrenamiento ONI · Python";
+    $("#titulo").textContent = CONFIG.TITULO || "Entrenamiento OIEC · Python";
     $("#barra-total").style.width = avance(ORDEN).pct + "%";
     Progreso.pintarSync();
   }
@@ -127,14 +127,14 @@ const App = (() => {
     const sigue = ORDEN.find((id) => estadoDe(id) === "intentado") || ORDEN.find((id) => estadoDe(id) === "nuevo");
     $("#app").innerHTML = `
       <div class="hero"><div><h1>Hola, ${esc(Progreso.alumno.split(" ")[0])} 👋</h1>
-        <p>Primer tema de la ronda final: <b style="color:#fff">NumPy</b>. Repasa las unidades, practica con los problemas reales de la ONI y usa el modo guiado cuando te trabes.</p>
+        <p>Primer tema de la ronda final: <b style="color:#fff">NumPy</b>. Repasa las unidades, practica con los problemas reales de la OIEC y usa el modo guiado cuando te trabes.</p>
         ${sigue ? `<p style="margin-top:14px"><button class="btn amb" onclick="location.hash='#/item/${sigue}'">Continuar: ${esc(ITEMS[sigue].titulo)} →</button></p>` : ""}</div>
-        <div class="stats"><div class="stat"><b>${ae.r}/${ae.t}</b><span>Ejercicios</span></div><div class="stat"><b>${ap.r}/${ap.t}</b><span>Problemas ONI</span></div></div></div>
+        <div class="stats"><div class="stat"><b>${ae.r}/${ae.t}</b><span>Ejercicios</span></div><div class="stat"><b>${ap.r}/${ap.t}</b><span>Problemas OIEC</span></div></div></div>
       <div class="seccion"><h2>Unidades</h2><small>basadas en Fundamentos de Programación (ESPOL)</small></div>
       <div class="grid g3">${CURSO.map(tarjetaUnidad).join("")}</div>
-      <div class="seccion"><h2>ONI 2026 · Fase 1</h2><small>los 5 problemas con soluciones en Python</small></div>
+      <div class="seccion"><h2>OIEC 2026 · Fase 1</h2><small>los 5 problemas con soluciones en Python</small></div>
       <div class="lista">${f26.map(filaProb).join("")}</div>
-      <p style="margin-top:12px"><a href="#/oni">Ver los ${PROBS.length} problemas ONI →</a></p>`;
+      <p style="margin-top:12px"><a href="#/oni">Ver los ${PROBS.length} problemas OIEC →</a></p>`;
   }
 
   function vUnidades() {
@@ -185,7 +185,7 @@ const App = (() => {
       document.querySelectorAll(".filtros button").forEach((b) => b.classList.toggle("act", b.dataset.f === filtro));
     };
     const a = avance(PROBS.map((p) => p.id));
-    $("#app").innerHTML = `<h1 style="margin:0 0 4px">Problemas de la ONI</h1>
+    $("#app").innerHTML = `<h1 style="margin:0 0 4px">Problemas de la OIEC</h1>
       <p style="color:var(--muted);margin:0 0 14px">${PROBS.length} problemas del <a href="https://github.com/OIEC/Banco-de-Pruebas/tree/main/ONI" target="_blank">Banco de Pruebas de OIEC</a> que tienen enunciado, evaluados con sus casos oficiales. Resueltos: <b>${a.r}/${a.t}</b>.</p>
       <div class="filtros"><button data-f="todos">Todos</button><button data-f="numpy">Con versión NumPy</button><button data-f="pend">Pendientes</button></div><div id="lst"></div>`;
     document.querySelectorAll(".filtros button").forEach((b) => (b.onclick = () => { filtro = b.dataset.f; sessionStorage.setItem("oni_filtro", filtro); pinta(); }));
@@ -205,7 +205,7 @@ const App = (() => {
     const esProb = it.tipo === "prob";
     const plantilla = esProb ? "# Lee la entrada con input() y escribe la respuesta con print()\n" : it.plantilla;
     const pasos = esProb ? it.pasos : it.pistas.map((p, i) => ({ t: "Pista " + (i + 1), txt: p, code: null }));
-    const miga = esProb ? `<a href="#/oni">Problemas ONI</a> / ${esc(it.grupo)}` : `<a href="#/unidad/${it.unidad.id}">Unidad ${it.unidad.num} · ${esc(it.unidad.titulo)}</a> / ${esc(it.leccion.titulo)}`;
+    const miga = esProb ? `<a href="#/oni">Problemas OIEC</a> / ${esc(it.grupo)}` : `<a href="#/unidad/${it.unidad.id}">Unidad ${it.unidad.num} · ${esc(it.unidad.titulo)}</a> / ${esc(it.leccion.titulo)}`;
     const sig = ORDEN[ORDEN.indexOf(id) + 1];
     $("#app").innerHTML = `<div class="migas">${miga}</div>
     <div class="ws">
